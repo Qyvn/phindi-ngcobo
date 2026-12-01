@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { sendToPhindi } from "@/lib/send-form";
 
 type Errors = {
   name?: string;
   email?: string;
   message?: string;
-  understand?: string;
 };
 
 const fieldClass = "h-11 bg-card px-3 text-base md:text-base";
@@ -18,15 +18,16 @@ const fieldClass = "h-11 bg-card px-3 text-base md:text-base";
 export function EnquiryForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [preview, setPreview] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
-    const understand = data.get("understand") === "yes";
     const nextErrors: Errors = {};
 
     if (!name) nextErrors.name = "Please add your name.";
@@ -36,24 +37,28 @@ export function EnquiryForm() {
     if (message.length < 12) {
       nextErrors.message = "Please write at least a short sentence.";
     }
-    if (!understand) {
-      nextErrors.understand = "Please confirm that this note stays on this device.";
-    }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setPreview(false);
-      const first = nextErrors.name
-        ? "name"
-        : nextErrors.email
-          ? "email"
-          : nextErrors.message
-            ? "message"
-            : "understand";
+      const first = nextErrors.name ? "name" : nextErrors.email ? "email" : "message";
       form.querySelector<HTMLElement>(`#${first}`)?.focus();
       return;
     }
 
+    setSending(true);
+    setSendError("");
+    const sent = await sendToPhindi(`New enquiry from ${name}`, {
+      Name: name,
+      email,
+      Message: message,
+    });
+    setSending(false);
+    if (!sent) {
+      setSendError("Your message could not be sent just now. Please check your connection and try again.");
+      return;
+    }
+    form.reset();
     setPreview(true);
   }
 
@@ -64,19 +69,19 @@ export function EnquiryForm() {
         className="border border-border bg-card px-6 py-8 md:px-8"
       >
         <p className="text-xs font-semibold tracking-[0.18em] text-gold uppercase">
-          On this device
+          Message sent
         </p>
-        <h2 className="mt-3 text-3xl text-night">Your note stays here</h2>
+        <h2 className="mt-3 text-3xl text-night">Thank you</h2>
         <p className="mt-4 leading-7 text-muted-foreground">
-          It has not been sent, and no session is booked. If you need help in
-          an emergency, contact your local emergency services.
+          Your message has been sent to Phindi, and she will reply by email. If
+          you need help in an emergency, contact your local emergency services.
         </p>
         <Button
           type="button"
           className="mt-6 h-12 bg-night px-6 text-base text-primary-foreground hover:bg-night/90"
           onClick={() => setPreview(false)}
         >
-          Write another note
+          Send another message
         </Button>
       </div>
     );
@@ -91,8 +96,8 @@ export function EnquiryForm() {
     >
       <h2 className="text-3xl text-night">Ask about a session</h2>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
-        To book, choose Book a session. A note here stays on this device and is
-        not sent. If you need help in an emergency, contact your local
+        To book, choose Book a session. A message here goes straight to Phindi.
+        If you need help in an emergency, contact your local
         emergency services.
       </p>
 
@@ -149,34 +154,19 @@ export function EnquiryForm() {
           ) : null}
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="understand" className="flex items-start gap-3 text-sm leading-6">
-            <input
-              id="understand"
-              name="understand"
-              type="checkbox"
-              value="yes"
-              className="mt-1 size-4 accent-night"
-              aria-invalid={errors.understand ? true : undefined}
-              aria-describedby={errors.understand ? "understand-error" : undefined}
-            />
-            <span>
-              I understand this note stays on this device and does not book a session.
-            </span>
-          </label>
-          {errors.understand ? (
-            <p id="understand-error" className="text-sm text-destructive">
-              {errors.understand}
-            </p>
-          ) : null}
-        </div>
       </div>
 
+      {sendError ? (
+        <p role="alert" className="mt-6 text-sm text-destructive">
+          {sendError}
+        </p>
+      ) : null}
       <Button
         type="submit"
+        disabled={sending}
         className="mt-6 h-12 w-full bg-night px-6 text-base text-primary-foreground hover:bg-night/90 sm:w-auto"
       >
-        Leave a note
+        {sending ? "Sending…" : "Send message"}
       </Button>
     </form>
   );
