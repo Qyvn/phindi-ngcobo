@@ -8,15 +8,15 @@ export function PageHeader({
   children: React.ReactNode;
 }) {
   return (
-    <header className="border-b border-border">
-      <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
-        <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+    <header className="hero-glow text-[#f7f1e6]">
+      <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
+        <p className="ornament text-xs font-semibold tracking-[0.25em] uppercase">
           {eyebrow}
         </p>
-        <h1 className="mt-3 max-w-3xl text-4xl leading-[1.08] text-night text-balance md:text-6xl">
+        <h1 className="mt-5 max-w-3xl text-5xl leading-[1.05] text-[#f7f1e6] text-balance md:text-7xl">
           {title}
         </h1>
-        <div className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
+        <div className="mt-6 max-w-2xl text-lg leading-8 text-gold-soft">
           {children}
         </div>
       </div>

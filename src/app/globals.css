@@ -123,3 +123,35 @@
     color: #161228;
   }
 }
+
+@layer components {
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--gold-bright);
+  }
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    height: 1px;
+    width: 3rem;
+    background: linear-gradient(90deg, transparent, var(--gold-bright));
+  }
+  .ornament::after {
+    background: linear-gradient(90deg, var(--gold-bright), transparent);
+  }
+  .hero-glow {
+    background:
+      radial-gradient(ellipse 60% 70% at 75% 30%, rgba(198, 163, 90, 0.22), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 10% 90%, rgba(60, 44, 120, 0.55), transparent 70%),
+      var(--deep);
+  }
+  .card-lift {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -24px rgba(36, 24, 72, 0.45);
+  }
+}

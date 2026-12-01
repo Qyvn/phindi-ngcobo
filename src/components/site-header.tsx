@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isCurrent, nav, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { CrossMark } from "@/components/cross-mark";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -23,12 +24,15 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="h-1 bg-gold-bright" />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 md:px-8">
-        <Link href="/" className="min-w-0">
+        <Link href="/" className="flex min-w-0 items-center gap-3">
+          <CrossMark className="h-8 w-6 shrink-0 text-gold-bright" />
+          <span className="min-w-0">
           <span className="block truncate font-serif text-2xl leading-none text-night md:text-[1.7rem]">
             {site.name}
           </span>
           <span className="mt-1 block text-sm text-muted-foreground">
             {site.bio}
+          </span>
           </span>
         </Link>
 
@@ -50,6 +54,12 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          <Link
+            href="/counselling/book"
+            className="inline-flex h-10 items-center bg-gold-bright px-5 text-sm font-semibold text-deep hover:bg-gold-bright/90"
+          >
+            Book a session
+          </Link>
         </nav>
 
         <button

@@ -50,14 +50,14 @@ export function VerseOfTheDay() {
   return (
     <div>
       <blockquote>
-        <p className="font-serif text-3xl leading-snug text-night md:text-4xl">
+        <p className="font-serif text-3xl leading-snug text-night italic md:text-4xl">
           “{verse.text}”
         </p>
       </blockquote>
       <p className="mt-4 text-sm font-semibold tracking-wide text-gold uppercase">
         {verse.ref} · KJV
       </p>
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <button
           type="button"
           onClick={share}
