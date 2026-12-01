@@ -14,6 +14,7 @@ export const nav = [
   { href: "/counselling", label: "Counselling" },
   { href: "/magazine", label: "Magazine" },
   { href: "/books", label: "Books" },
+  { href: "/resources", label: "Resources" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -24,3 +25,5 @@ export function isCurrent(pathname: string, href: string) {
   if (target === "/") return current === "/";
   return current === target || current.startsWith(`${target}/`);
 }
+
+export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";

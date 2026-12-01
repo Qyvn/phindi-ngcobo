@@ -8,6 +8,12 @@ import { site } from "@/lib/site";
 
 const paths = [
   {
+    href: "/resources",
+    title: "Steps to Freedom in Christ",
+    text: "A guided prayer journey in seven steps. Read it online or download it.",
+    action: "Open the guide",
+  },
+  {
     href: "/counselling",
     title: "Counselling",
     text: "Faith-centred counselling for individuals, couples and families.",
@@ -121,10 +127,10 @@ export default function HomePage() {
             Also here
           </p>
           <h2 className="mt-3 text-4xl leading-tight text-night md:text-5xl">
-            The magazine and the books
+            Resources, magazine and books
           </h2>
         </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {paths.map((path) => (
             <article
               key={path.href}
