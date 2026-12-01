@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { sendToPhindi } from "@/lib/send-form";
 import { saveBooking, type MeetingFormat, type StoredBooking } from "@/lib/bookings";
 import { isSessionId, sampleSlots, sessionById, sessions, type SampleSlot } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
@@ -48,9 +49,11 @@ export function BookingFlow() {
   const [time, setTime] = useState<SampleSlot | "">("");
   const [errors, setErrors] = useState<Errors>({});
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const minDate = todayIso();
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -101,6 +104,23 @@ export function BookingFlow() {
       note,
       savedAt: new Date().toISOString(),
     };
+    setSending(true);
+    setSendError("");
+    const sent = await sendToPhindi(`New booking request: ${session.title}`, {
+      Session: session.title,
+      Meeting: format === "online" ? "Online" : "In person",
+      Date: formatDate(date),
+      Time: time,
+      Name: name,
+      email,
+      Phone: phone,
+      Note: note || "No note added",
+    });
+    setSending(false);
+    if (!sent) {
+      setSendError("Your request could not be sent just now. Please check your connection and try again.");
+      return;
+    }
     const result = saveBooking(booking);
     setConfirmation({ booking, saved: result.saved, count: result.count });
   }
@@ -110,14 +130,13 @@ export function BookingFlow() {
     return (
       <div role="status" className="border border-border bg-card px-6 py-8 md:px-10 md:py-10">
         <p className="text-xs font-semibold tracking-[0.18em] text-gold uppercase">
-          On this device
+          Request sent
         </p>
-        <h2 className="mt-3 text-4xl text-night">Your request is kept here</h2>
+        <h2 className="mt-3 text-4xl text-night">Thank you, {booking.name.split(" ")[0]}</h2>
         <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">
-          {saved
-            ? "Your request is kept on this device. It has not been sent, and it will not appear on another device."
-            : "This screen is the only copy. It could not be stored, and it has not been sent."}
-          {saved && count > 1 ? ` You now have ${count} requests kept on this device.` : ""}
+          Your request has been sent to Phindi. She will contact you by email or
+          phone to confirm your session.
+          {saved && count > 1 ? ` You have sent ${count} requests from this device.` : ""}
         </p>
         <dl className="mt-8 max-w-xl divide-y divide-border border-y border-border">
           {[
@@ -158,8 +177,8 @@ export function BookingFlow() {
   return (
     <form onSubmit={onSubmit} noValidate className="border border-border bg-card px-6 py-8 md:px-10 md:py-10">
       <p className="text-sm leading-6 text-muted-foreground">
-        Your request is kept on this device
-        and is not sent from this page.
+        Your request goes straight to Phindi, who will contact you to confirm
+        your session.
       </p>
 
       <fieldset className="mt-8" aria-describedby={errors.session ? "session-error" : undefined}>
@@ -267,7 +286,7 @@ export function BookingFlow() {
             Time
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose a time. Your request stays on this device.
+            Choose a time. Phindi will confirm it with you.
           </p>
           <div
             className="mt-3 flex flex-wrap gap-2"
@@ -379,11 +398,17 @@ export function BookingFlow() {
         </div>
       </fieldset>
 
+      {sendError ? (
+        <p role="alert" className="mt-6 text-sm text-destructive">
+          {sendError}
+        </p>
+      ) : null}
       <Button
         type="submit"
+        disabled={sending}
         className="mt-8 h-12 bg-night px-6 text-base text-primary-foreground hover:bg-night/90"
       >
-        Book a session
+        {sending ? "Sending…" : "Send booking request"}
       </Button>
     </form>
   );
