@@ -3,6 +3,7 @@ import Link from "next/link";
 import heroPhoto from "@/assets/phindi-yellow-coat.jpg";
 import { CtaLink } from "@/components/cta-link";
 import { SessionGrid } from "@/components/session-card";
+import { VerseOfTheDay } from "@/components/verse-of-the-day";
 import { site } from "@/lib/site";
 
 const paths = [
@@ -79,6 +80,17 @@ export default function HomePage() {
             <p className="mt-6 text-sm tracking-wide text-gold-soft">{site.name}</p>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <section id="verse" className="scroll-mt-28 border-b border-border bg-card">
+        <div className="mx-auto max-w-4xl px-5 py-16 md:px-8 md:py-20">
+          <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+            Verse of the day
+          </p>
+          <div className="mt-6">
+            <VerseOfTheDay />
+          </div>
         </div>
       </section>
 
