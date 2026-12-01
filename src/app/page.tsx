@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import heroPhoto from "@/assets/phindi-yellow-coat.jpg";
 import { CtaLink } from "@/components/cta-link";
 import { SessionGrid } from "@/components/session-card";
 import { site } from "@/lib/site";
@@ -55,7 +57,16 @@ export default function HomePage() {
             </div>
           </div>
 
-          <aside className="flex h-full flex-col justify-center bg-night px-7 py-9 text-gold-soft md:px-10 md:py-12">
+          <aside className="flex h-full flex-col bg-night text-gold-soft">
+            <Image
+              src={heroPhoto}
+              alt="Phindi Ngcobo in a yellow coat and white blouse"
+              priority
+              placeholder="blur"
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="aspect-[4/5] w-full object-cover object-top"
+            />
+            <div className="px-7 py-9 md:px-10 md:py-10">
             <p className="font-serif text-6xl leading-none text-gold-bright" aria-hidden="true">
               “
             </p>
@@ -66,6 +77,7 @@ export default function HomePage() {
               </p>
             </blockquote>
             <p className="mt-6 text-sm tracking-wide text-gold-soft">{site.name}</p>
+            </div>
           </aside>
         </div>
       </section>
