@@ -26,6 +26,11 @@ export const handler = async (event) => {
     let body = null;
     try { body = JSON.parse(event.body || "null"); } catch { body = null; }
     if (!body || typeof body.id !== "string") return json(400, { error: "Missing id" });
+    if (body.action === "delete") {
+      await getStore("submissions").delete(body.id);
+      await store.delete(body.id);
+      return json(200, { ok: true, deleted: body.id });
+    }
     const current = (await store.get(body.id, { type: "json" })) ?? {};
     const next = {
       status: STATUSES.includes(body.status) ? body.status : current.status ?? "New",
