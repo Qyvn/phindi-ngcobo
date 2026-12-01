@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import aboutPhoto from "@/assets/phindi-beadwork.jpg";
 import { CtaLink } from "@/components/cta-link";
 import { PageHeader } from "@/components/page-header";
 import { site } from "@/lib/site";
@@ -42,6 +44,7 @@ export default function AboutPage() {
       </PageHeader>
 
       <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_22rem] lg:gap-14">
         <dl className="max-w-3xl divide-y divide-border border-y border-border">
           {facts.map((fact) => (
             <div key={fact.label} className="grid gap-2 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
@@ -52,6 +55,16 @@ export default function AboutPage() {
             </div>
           ))}
         </dl>
+        <figure className="mx-auto w-full max-w-sm lg:order-none">
+          <Image
+            src={aboutPhoto}
+            alt="Phindi Ngcobo in traditional Zulu beadwork and headdress"
+            placeholder="blur"
+            sizes="(min-width: 1024px) 22rem, 90vw"
+            className="aspect-[4/5] w-full object-cover object-top"
+          />
+        </figure>
+        </div>
 
         <figure className="mt-12 max-w-3xl border-l-2 border-gold-bright bg-card px-6 py-6">
           <blockquote>
