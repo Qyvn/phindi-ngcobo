@@ -5,6 +5,9 @@ const repositoryPath = "/phindi-ngcobo";
 
 const nextConfig: NextConfig = {
   output: "export",
+  env: {
+    NEXT_PUBLIC_BASE_PATH: githubPages ? repositoryPath : "",
+  },
   images: {
     unoptimized: true,
   },
