@@ -1,26 +1,17 @@
-// Requests go to Phindi's inbox through FormSubmit. The address below is a
-// private alias FormSubmit issues after activation, so her email address is
-// never written on the site.
-export const formSubmitAlias = "PHINDI_FORMSUBMIT_ALIAS";
-
+// Requests are stored by Netlify Forms and emailed to Phindi from Netlify.
+// Her address lives only in the Netlify settings, never in this code.
 export async function sendToPhindi(
-  subject: string,
+  form: "booking" | "enquiry",
   fields: Record<string, string>,
 ): Promise<boolean> {
   try {
-    const response = await fetch(`https://formsubmit.co/ajax/${formSubmitAlias}`, {
+    const body = new URLSearchParams({ "form-name": form, ...fields });
+    const response = await fetch("/__forms.html", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        _subject: subject,
-        _template: "table",
-        _captcha: "false",
-        ...fields,
-      }),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
     });
-    if (!response.ok) return false;
-    const result = (await response.json()) as { success?: string | boolean };
-    return result.success === true || result.success === "true";
+    return response.ok;
   } catch {
     return false;
   }

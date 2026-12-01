@@ -106,7 +106,7 @@ export function BookingFlow() {
     };
     setSending(true);
     setSendError("");
-    const sent = await sendToPhindi(`New booking request: ${session.title}`, {
+    const sent = await sendToPhindi("booking", {
       Session: session.title,
       Meeting: format === "online" ? "Online" : "In person",
       Date: formatDate(date),

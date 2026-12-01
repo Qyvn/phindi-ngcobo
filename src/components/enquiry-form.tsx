@@ -48,7 +48,7 @@ export function EnquiryForm() {
 
     setSending(true);
     setSendError("");
-    const sent = await sendToPhindi(`New enquiry from ${name}`, {
+    const sent = await sendToPhindi("enquiry", {
       Name: name,
       email,
       Message: message,

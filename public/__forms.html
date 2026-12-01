@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <!-- Netlify reads these at deploy time to register the forms. Not linked anywhere. -->
+    <form name="booking" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="Session" /><input name="Meeting" /><input name="Date" /><input name="Time" />
+      <input name="Name" /><input name="email" /><input name="Phone" /><textarea name="Note"></textarea>
+    </form>
+    <form name="enquiry" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="Name" /><input name="email" /><textarea name="Message"></textarea>
+    </form>
+  </body>
+</html>
