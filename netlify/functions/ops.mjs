@@ -1,36 +1,30 @@
-import { getStore } from "@netlify/blobs";
+import { connectLambda, getStore } from "@netlify/blobs";
 
 const STATUSES = ["New", "Contacted", "Booked", "Done", "Archived"];
 
 function json(status, body) {
-  return new Response(JSON.stringify(body), {
-    status,
+  return {
+    statusCode: status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-  });
+    body: JSON.stringify(body),
+  };
 }
 
-async function netlify(path) {
-  const res = await fetch(`https://api.netlify.com/api/v1${path}`, {
-    headers: { Authorization: `Bearer ${process.env.NETLIFY_ACCESS_TOKEN}` },
-  });
-  if (!res.ok) throw new Error(`Netlify API ${res.status} on ${path}`);
-  return res.json();
-}
-
-export default async (req) => {
+export const handler = async (event) => {
+  connectLambda(event);
   const password = process.env.OPS_PASSWORD;
-  const siteId = process.env.SITE_ID;
-  if (!password || !process.env.NETLIFY_ACCESS_TOKEN || !siteId) {
+  if (!password) {
     return json(500, { error: "Not configured" });
   }
-  if (req.headers.get("x-ops-password") !== password) {
+  if ((event.headers["x-ops-password"] ?? "") !== password) {
     return json(401, { error: "Wrong password" });
   }
 
   const store = getStore("crm");
 
-  if (req.method === "POST") {
-    const body = await req.json().catch(() => null);
+  if (event.httpMethod === "POST") {
+    let body = null;
+    try { body = JSON.parse(event.body || "null"); } catch { body = null; }
     if (!body || typeof body.id !== "string") return json(400, { error: "Missing id" });
     const current = (await store.get(body.id, { type: "json" })) ?? {};
     const next = {
@@ -44,20 +38,9 @@ export default async (req) => {
   }
 
   try {
-    const forms = await netlify(`/sites/${siteId}/forms`);
-    const wanted = forms.filter((f) => f.name === "booking" || f.name === "enquiry");
-    const lists = await Promise.all(
-      wanted.map(async (form) => {
-        const subs = await netlify(`/forms/${form.id}/submissions?per_page=200`);
-        return subs.map((s) => ({
-          id: s.id,
-          kind: form.name,
-          createdAt: s.created_at,
-          data: s.data ?? {},
-        }));
-      }),
-    );
-    const items = lists.flat();
+    const subs = getStore("submissions");
+    const { blobs } = await subs.list();
+    const items = (await Promise.all(blobs.map((b) => subs.get(b.key, { type: "json" })))).filter(Boolean);
     const records = await Promise.all(
       items.map(async (item) => ({
         ...item,
@@ -71,4 +54,3 @@ export default async (req) => {
   }
 };
 
-export const config = { path: "/api/ops" };

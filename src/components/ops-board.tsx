@@ -53,7 +53,7 @@ export function OpsBoard() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/ops", { headers: { "x-ops-password": pass } });
+      const res = await fetch("/.netlify/functions/ops", { headers: { "x-ops-password": pass } });
       const body = await res.json();
       if (!res.ok) {
         setError(res.status === 401 ? "That password is not right." : body.error ?? "Could not load.");
@@ -80,7 +80,7 @@ export function OpsBoard() {
   }, [load]);
 
   async function save(id: string, crm: Crm) {
-    const res = await fetch("/api/ops", {
+    const res = await fetch("/.netlify/functions/ops", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-ops-password": password },
       body: JSON.stringify({ id, ...crm }),
