@@ -45,7 +45,6 @@ export default function ContactPage() {
           <h2 className="text-3xl text-night">Book a session</h2>
           <p className="mt-3 leading-7 text-muted-foreground">
             Faith-centred counselling for individuals, couples and families.
-            Fee on enquiry.
           </p>
           <div className="mt-8">
             <CtaLink href="/counselling/book" tone="night">

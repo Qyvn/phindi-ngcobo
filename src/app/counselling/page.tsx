@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Counselling",
   description:
-    "Faith-centred counselling for individuals, couples and families with Phindi Ngcobo. Book a session. Fee on enquiry.",
+    "Faith-centred counselling for individuals, couples and families with Phindi Ngcobo. Book a session.",
 };
 
 export default function CounsellingPage() {
@@ -16,7 +16,7 @@ export default function CounsellingPage() {
       <PageHeader eyebrow="Counselling" title="Faith-centred counselling">
         <p>
           {site.welcome} Sessions are for individuals, couples and families.
-          Book a session when you are ready. Fee on enquiry.
+          Book a session when you are ready.
         </p>
       </PageHeader>
 
@@ -25,7 +25,7 @@ export default function CounsellingPage() {
           <h2 className="text-3xl text-night md:text-4xl">Book a session</h2>
           <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
             Choose a conversation, then say whether you would like to meet
-            online or in person. Length on enquiry. Fee on enquiry.
+            online or in person.
           </p>
           <div className="mt-10">
             <SessionGrid />

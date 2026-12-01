@@ -107,7 +107,6 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 text-lg leading-8 text-muted-foreground">
               Faith-centred counselling for individuals, couples and families.
-              The fee is given on enquiry.
             </p>
           </div>
           <div className="mt-10">
