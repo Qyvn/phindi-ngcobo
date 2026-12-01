@@ -158,7 +158,7 @@ export function BookingFlow() {
   return (
     <form onSubmit={onSubmit} noValidate className="border border-border bg-card px-6 py-8 md:px-10 md:py-10">
       <p className="text-sm leading-6 text-muted-foreground">
-        Fee on enquiry. Length on enquiry. Your request is kept on this device
+        Your request is kept on this device
         and is not sent from this page.
       </p>
 
@@ -187,7 +187,7 @@ export function BookingFlow() {
                 <span>
                   <span className="block text-night">{session.title}</span>
                   <span className="mt-1 block text-sm leading-6 text-muted-foreground">
-                    {session.summary} Length on enquiry. Fee on enquiry.
+                    {session.summary}
                   </span>
                 </span>
               </label>

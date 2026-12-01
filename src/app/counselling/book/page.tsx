@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 export const metadata: Metadata = {
   title: "Book a session",
   description:
-    "Book a session with Phindi Ngcobo, online or in person. Fee on enquiry. Your request stays on this device.",
+    "Book a session with Phindi Ngcobo, online or in person. Your request stays on this device.",
 };
 
 export default function BookSessionPage() {
@@ -15,7 +15,7 @@ export default function BookSessionPage() {
       <PageHeader eyebrow="Booking" title="Book a session">
         <p>
           Choose a session, online or in person, a date and a time. Then leave
-          your name, email, phone and a short note. Fee on enquiry. Your
+          your name, email, phone and a short note. Your
           request stays on this device.
         </p>
       </PageHeader>
