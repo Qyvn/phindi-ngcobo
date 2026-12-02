@@ -42,6 +42,7 @@ const store = (name) =>
   getStore(uncachedEdgeURL ? { name, consistency: "strong", uncachedEdgeURL } : { name });
 export const members = () => store("members");
 export const tvStore = () => store("tv");
+export const verseStore = () => store("verses");
 
 export function normEmail(email) {
   return String(email || "").trim().toLowerCase();

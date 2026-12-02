@@ -91,16 +91,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="verse" className="scroll-mt-28 border-b border-border bg-card">
-        <div className="mx-auto max-w-3xl px-5 py-16 text-center md:px-8 md:py-24">
-          <p className="ornament justify-center text-xs font-semibold tracking-[0.25em] text-gold uppercase">
-            Verse of the day
-          </p>
-          <div className="mt-6">
-            <VerseOfTheDay />
-          </div>
-        </div>
-      </section>
+      <VerseOfTheDay />
 
       <section id="sessions" className="scroll-mt-28 border-b border-border">
         <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">

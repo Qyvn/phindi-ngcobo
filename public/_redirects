@@ -1,2 +1,3 @@
 /api/payfast-itn  /.netlify/functions/payfast-itn  200
 /api/tv/*         /.netlify/functions/tv/:splat    200
+/api/verse/*      /.netlify/functions/verse/:splat 200

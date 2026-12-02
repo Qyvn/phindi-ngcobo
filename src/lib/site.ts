@@ -15,6 +15,7 @@ export const nav = [
   { href: "/magazine", label: "Magazine" },
   { href: "/books", label: "Books" },
   { href: "/resources", label: "Resources" },
+  { href: "/verse", label: "Verse" },
   { href: "/tv", label: "Watch" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { TvAdmin } from "@/components/tv-admin";
+import { VerseAdmin } from "@/components/verse-admin";
 import { cn } from "@/lib/utils";
 
 type Crm = { status: string; notes: string; followUp: string };
@@ -49,7 +50,7 @@ export function OpsBoard() {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("Open");
   const [search, setSearch] = useState("");
-  const [section, setSection] = useState<"clients" | "videos" | "members">("clients");
+  const [section, setSection] = useState<"clients" | "videos" | "members" | "verses">("clients");
 
   const load = useCallback(async (pass: string) => {
     setLoading(true);
@@ -153,6 +154,7 @@ export function OpsBoard() {
           ["clients", "Client book"],
           ["videos", "TV videos"],
           ["members", "TV members"],
+          ["verses", "Daily verses"],
         ] as const
       ).map(([key, label]) => (
         <button
@@ -171,6 +173,17 @@ export function OpsBoard() {
       ))}
     </div>
   );
+
+  if (section === "verses") {
+    return (
+      <div>
+        {sectionTabs}
+        <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">Private</p>
+        <h1 className="mt-2 text-4xl text-night md:text-5xl">Daily verses</h1>
+        <VerseAdmin password={password} />
+      </div>
+    );
+  }
 
   if (section !== "clients") {
     return (

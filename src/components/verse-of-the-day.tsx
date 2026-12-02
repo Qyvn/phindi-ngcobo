@@ -1,89 +1,38 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { site } from "@/lib/site";
-import { verseForDate, type Verse } from "@/lib/verses";
+import Link from "next/link";
+import { VerseShare } from "@/components/verse-share";
+import { useVerseOfDay, verseLabel } from "@/lib/verse-client";
 
-function subscribe() {
-  return () => {};
-}
-
+/** Home page card. Renders nothing until a verse exists, so the section disappears when there are none. */
 export function VerseOfTheDay() {
-  const dayKey = useSyncExternalStore(
-    subscribe,
-    () => new Date().toDateString(),
-    () => null,
-  );
-  const verse: Verse | null = dayKey ? verseForDate(new Date(dayKey)) : null;
-  const [status, setStatus] = useState("");
-
-  if (!verse) {
-    return <div className="min-h-48" aria-hidden="true" />;
-  }
-
-  const pageUrl = typeof window !== "undefined" ? window.location.origin + window.location.pathname : "";
-  const message = `"${verse.text}" (${verse.ref}, KJV)\n\nVerse of the day from ${site.name}\n${pageUrl}`;
-
-  async function share() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: `Verse of the day: ${verse!.ref}`, text: message });
-      } catch {
-        /* closed the share sheet */
-      }
-      return;
-    }
-    await copy();
-  }
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(message);
-      setStatus("Copied. Paste it anywhere to share.");
-    } catch {
-      setStatus("Could not copy on this device.");
-    }
-  }
-
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  const data = useVerseOfDay();
+  if (!data?.verse) return null;
+  const verse = data.verse;
 
   return (
-    <div>
-      <blockquote>
-        <p className="font-serif text-3xl leading-snug text-night italic md:text-4xl">
-          “{verse.text}”
+    <section id="verse" className="scroll-mt-28 border-b border-border bg-card">
+      <div className="mx-auto max-w-3xl px-5 py-16 text-center md:px-8 md:py-20">
+        <p className="ornament justify-center text-xs font-semibold tracking-[0.25em] text-gold uppercase">
+          Verse of the day
         </p>
-      </blockquote>
-      <p className="mt-4 text-sm font-semibold tracking-wide text-gold uppercase">
-        {verse.ref} · KJV
-      </p>
-      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={share}
-          className="inline-flex h-12 items-center justify-center bg-night px-6 text-base text-[#f7f1e6]"
+        <blockquote className="mt-6">
+          <p className="font-serif text-3xl leading-snug text-night italic text-balance md:text-4xl">“{verse.text}”</p>
+        </blockquote>
+        <p className="mt-4 text-sm font-semibold tracking-wide text-gold uppercase">{verseLabel(verse)}</p>
+        {verse.reflection ? (
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 whitespace-pre-line text-muted-foreground">{verse.reflection}</p>
+        ) : null}
+        <div className="mt-8">
+          <VerseShare verse={verse} />
+        </div>
+        <Link
+          href="/verse"
+          className="mt-2 inline-block text-sm font-semibold text-night underline decoration-gold-bright decoration-2 underline-offset-4"
         >
-          Share today&apos;s verse
-        </button>
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-12 items-center justify-center border border-border bg-background px-6 text-base text-night"
-        >
-          Send on WhatsApp
-        </a>
-        <button
-          type="button"
-          onClick={copy}
-          className="inline-flex h-12 items-center justify-center border border-border bg-background px-6 text-base text-night"
-        >
-          Copy
-        </button>
+          {data.recent.length ? "Recent verses" : "Open the verse page"}
+        </Link>
       </div>
-      <p className="mt-3 min-h-5 text-sm text-muted-foreground" aria-live="polite">
-        {status}
-      </p>
-    </div>
+    </section>
   );
 }
