@@ -114,7 +114,7 @@ export function TvChannel({ heroSrc }: { heroSrc: string }) {
     window.history.replaceState(null, "", "/tv/");
     setTimeout(() => setNotice("Thank you! Your payment is being confirmed. This takes a few moments."), 0);
     let tries = 0;
-    const timer = setInterval(async () => {
+    const check = async () => {
       tries += 1;
       const res = await api("me").catch(() => null);
       const body = res?.ok ? await res.json() : null;
@@ -126,7 +126,9 @@ export function TvChannel({ heroSrc }: { heroSrc: string }) {
         clearInterval(timer);
         setNotice("Your payment is still being confirmed. Refresh this page in a minute or two.");
       }
-    }, 4000);
+    };
+    const timer = setInterval(check, 4000);
+    void check();
     return () => clearInterval(timer);
   }, [load]);
 
