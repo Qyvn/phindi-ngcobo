@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { TvAdmin } from "@/components/tv-admin";
 import { cn } from "@/lib/utils";
 
 type Crm = { status: string; notes: string; followUp: string };
@@ -48,6 +49,7 @@ export function OpsBoard() {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("Open");
   const [search, setSearch] = useState("");
+  const [section, setSection] = useState<"clients" | "videos" | "members">("clients");
 
   const load = useCallback(async (pass: string) => {
     setLoading(true);
@@ -144,8 +146,46 @@ export function OpsBoard() {
 
   const tabs = ["Open", "Follow up", ...statuses, "All"];
 
+  const sectionTabs = (
+    <div className="mb-8 flex flex-wrap gap-2 border-b border-border pb-4" role="tablist" aria-label="Private area">
+      {(
+        [
+          ["clients", "Client book"],
+          ["videos", "TV videos"],
+          ["members", "TV members"],
+        ] as const
+      ).map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={section === key}
+          onClick={() => setSection(key)}
+          className={cn(
+            "px-4 py-2 text-base",
+            section === key ? "bg-gold-bright font-semibold text-deep" : "border border-border bg-card text-night",
+          )}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (section !== "clients") {
+    return (
+      <div>
+        {sectionTabs}
+        <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">Private</p>
+        <h1 className="mt-2 text-4xl text-night md:text-5xl">Phindi Ngcobo TV</h1>
+        <TvAdmin password={password} section={section} />
+      </div>
+    );
+  }
+
   return (
     <div>
+      {sectionTabs}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase">Private</p>
