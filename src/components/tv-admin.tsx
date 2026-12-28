@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Upload } from "tus-js-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -98,6 +99,47 @@ type PanelProps = {
 
 function Videos({ data, call, reload, setError }: PanelProps) {
   const [editing, setEditing] = useState<Video | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [uploadNote, setUploadNote] = useState("");
+
+  async function uploadFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !editing) return;
+    const title = editing.title.trim() || file.name.replace(/\.[^.]+$/, "");
+    setError("");
+    setUploadNote("");
+    setProgress(0);
+    try {
+      const up = (await call({ action: "createUpload", title })) as {
+        videoId: string; libraryId: string; expire: number; signature: string; thumbnail: string;
+      };
+      await new Promise<void>((resolve, reject) => {
+        const upload = new Upload(file, {
+          endpoint: "https://video.bunnycdn.com/tusupload",
+          retryDelays: [0, 3000, 5000, 10000, 20000],
+          chunkSize: 50 * 1024 * 1024,
+          headers: {
+            AuthorizationSignature: up.signature,
+            AuthorizationExpire: String(up.expire),
+            VideoId: up.videoId,
+            LibraryId: up.libraryId,
+          },
+          metadata: { filetype: file.type || "video/mp4", title },
+          onError: (err) => reject(err),
+          onProgress: (sent, total) => setProgress(total ? Math.round((sent / total) * 100) : 0),
+          onSuccess: () => resolve(),
+        });
+        upload.start();
+      });
+      setEditing((v) => (v ? { ...v, title: v.title.trim() || title, bunnyId: up.videoId, thumbnail: v.thumbnail || up.thumbnail } : v));
+      setUploadNote("Uploaded. Press Save video. Bunny needs a few minutes to process it before it plays.");
+    } catch (err) {
+      setError(`Upload failed: ${String((err as Error).message || err)}`);
+    } finally {
+      setProgress(null);
+    }
+  }
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -153,8 +195,27 @@ function Videos({ data, call, reload, setError }: PanelProps) {
             <Label htmlFor="v-desc">Description</Label>
             <Textarea id="v-desc" rows={3} value={editing.description} onChange={(e) => set({ description: e.target.value })} className="bg-card px-3 py-2 text-base md:text-base" />
           </div>
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="v-file">Upload the video file</Label>
+            <input
+              id="v-file"
+              type="file"
+              accept="video/*"
+              disabled={progress !== null || data.demo}
+              onChange={uploadFile}
+              className="block w-full text-base text-night file:mr-4 file:h-11 file:border-0 file:bg-night file:px-5 file:text-primary-foreground"
+            />
+            {data.demo ? <p className="text-sm text-muted-foreground">Uploads switch on once Bunny Stream is connected.</p> : null}
+            {progress !== null ? (
+              <div className="space-y-1">
+                <div className="h-2 w-full bg-border"><div className="h-2 bg-gold-bright" style={{ width: `${progress}%` }} /></div>
+                <p className="text-sm text-muted-foreground">Uploading… {progress}% (keep this page open)</p>
+              </div>
+            ) : null}
+            {uploadNote ? <p className="text-sm text-night">{uploadNote}</p> : null}
+          </div>
           <div className="space-y-2">
-            <Label htmlFor="v-bunny">Bunny Stream video ID</Label>
+            <Label htmlFor="v-bunny">Bunny Stream video ID (fills in after upload)</Label>
             <Input id="v-bunny" placeholder="e.g. 32d140e2-e4f4-4eec-9d53-20371e9be607" value={editing.bunnyId} onChange={(e) => set({ bunnyId: e.target.value })} className={fieldClass} />
           </div>
           <div className="space-y-2">

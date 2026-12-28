@@ -14,6 +14,8 @@ export const handler = async (event) => {
     switch (body.action) {
       case "saveVideo":
         return await saveVideo(body.video);
+      case "createUpload":
+        return await createUpload(body.title);
       case "deleteVideo":
         return await deleteVideo(body.id);
       case "setMember":
@@ -108,4 +110,30 @@ async function setMember({ id, status, paidUntil }) {
   }
   await store.setJSON(member.id, next);
   return json(200, { ok: true });
+}
+
+// Creates an empty video in Bunny Stream and returns a short-lived signature so the
+// browser can upload the file straight to Bunny (TUS). The library API key never leaves the server.
+async function createUpload(title) {
+  const lib = (process.env.BUNNY_LIBRARY_ID || "").trim();
+  const key = (process.env.BUNNY_LIBRARY_API_KEY || "").trim();
+  if (!lib || !key) return json(400, { error: "Bunny Stream isn't connected yet." });
+  const name = String(title || "").trim().slice(0, 120) || "New video";
+  const res = await fetch(`https://video.bunnycdn.com/library/${lib}/videos`, {
+    method: "POST",
+    headers: { AccessKey: key, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ title: name }),
+  });
+  const created = await res.json().catch(() => ({}));
+  if (!res.ok || !created.guid) return json(502, { error: "Bunny could not create the video. Try again." });
+  const expire = Math.floor(Date.now() / 1000) + 6 * 3600;
+  const signature = crypto.createHash("sha256").update(lib + key + expire + created.guid).digest("hex");
+  const cdn = (process.env.BUNNY_CDN_HOST || "").trim();
+  return json(200, {
+    videoId: created.guid,
+    libraryId: lib,
+    expire,
+    signature,
+    thumbnail: cdn ? `https://${cdn}/${created.guid}/thumbnail.jpg` : "",
+  });
 }
