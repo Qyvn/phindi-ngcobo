@@ -31,8 +31,8 @@ const offerings = [
     body: "Prayer and spiritual guidance, for anyone who comes to be prayed with.",
   },
   {
-    title: "Coming soon",
-    body: "The Magazine: coming soon. Books: coming soon.",
+    title: "Magazine and books",
+    body: "Faith & Getaways, the magazine: Issue 01 is out. Books: coming soon.",
   },
 ];
 
