@@ -21,9 +21,9 @@ const paths = [
   },
   {
     href: "/magazine",
-    title: "The Magazine",
-    text: "The Magazine: coming soon.",
-    action: "See the magazine",
+    title: "Faith & Getaways",
+    text: "The magazine, Issue 01 is out. Read it online or download it.",
+    action: "Read the magazine",
   },
   {
     href: "/books",
